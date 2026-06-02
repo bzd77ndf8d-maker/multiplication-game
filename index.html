@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>かけ算チャレンジ</title>
+</head>
+<body>
+
+<h1>1分間かけ算チャレンジ</h1>
+
+<p>残り時間: <span id="time">60</span>秒</p>
+
+<h2 id="question">スタートを押してね</h2>
+
+<input type="number" id="answer">
+<button onclick="checkAnswer()">答える</button>
+
+<p>正解数: <span id="score">0</span></p>
+
+<button onclick="startGame()">スタート</button>
+
+<!-- 🔊 効果音 -->
+<audio id="sound-correct" src="correct.mp3"></audio>
+<audio id="sound-wrong" src="wrong.mp3"></audio>
+
+<script>
+let num1, num2;
+let score = 0;
+let time = 60;
+let timer;
+
+function newQuestion() {
+    num1 = Math.floor(Math.random() * 9) + 1;
+    num2 = Math.floor(Math.random() * 9) + 1;
+    document.getElementById("question").innerText =
+        `${num1} × ${num2} = ?`;
+
+    document.getElementById("answer").focus();
+}
+
+function startGame() {
+    score = 0;
+    time = 60;
+
+    document.getElementById("score").innerText = score;
+    document.getElementById("time").innerText = time;
+
+    newQuestion();
+
+    clearInterval(timer);
+    timer = setInterval(() => {
+        time--;
+        document.getElementById("time").innerText = time;
+
+        if (time <= 0) {
+            clearInterval(timer);
+            document.getElementById("question").innerText =
+                `終了！ ${score}問正解`;
+        }
+    }, 1000);
+}
+
+function checkAnswer() {
+    let answer = Number(document.getElementById("answer").value);
+
+    if (answer === num1 * num2) {
+        score++;
+        document.getElementById("score").innerText = score;
+
+        // 🔊 正解音
+        document.getElementById("sound-correct").play();
+
+        newQuestion();
+    } else {
+        // 🔊 不正解音
+        document.getElementById("sound-wrong").play();
+    }
+
+    document.getElementById("answer").value = "";
+    document.getElementById("answer").focus();
+}
+
+// Enterキーで答えられるようにする
+document.getElementById("answer").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        checkAnswer();
+    }
+});
+</script>
+
+</body>
+</html>
